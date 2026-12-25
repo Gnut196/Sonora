@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "PersonalBackground.jpg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

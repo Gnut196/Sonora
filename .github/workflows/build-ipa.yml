@@ -1,4 +1,4 @@
-name: Build Sonora iOS IPA
+name: Build Muzic iOS IPA
 
 on:
   workflow_dispatch:
@@ -7,8 +7,8 @@ on:
   pull_request:
 
 jobs:
-  build-unsigned-ipa:
-    name: Build Unsigned .ipa (iOS 17+)
+  build-muzic-ipa:
+    name: Build Muzic.ipa (iOS 17+)
     runs-on: macos-15
 
     steps:
@@ -21,39 +21,48 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Generate Sonora.xcodeproj
+      - name: Generate Muzic.xcodeproj
         run: xcodegen generate
 
-      - name: Build Sonora.app (Release, Unsigned)
+      - name: Resolve Swift Packages (YouTubeKit)
         run: |
           xcodebuild \
-            -project Sonora.xcodeproj \
-            -scheme Sonora \
+            -project Muzic.xcodeproj \
+            -scheme Muzic \
+            -resolvePackageDependencies \
+            -clonedSourcePackagesDirPath build/SourcePackages
+
+      - name: Build Muzic.app (Release, Unsigned)
+        run: |
+          xcodebuild \
+            -project Muzic.xcodeproj \
+            -scheme Muzic \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
+            -clonedSourcePackagesDirPath build/SourcePackages \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             clean build
 
-      - name: Package Unsigned IPA
+      - name: Package Muzic.ipa
         run: |
-          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Sonora.app"
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Muzic.app"
           if [ ! -d "$APP_PATH" ]; then
-            echo "Error: Sonora.app not found at $APP_PATH"
+            echo "Error: Muzic.app not found at $APP_PATH"
             exit 1
           fi
           mkdir -p build/ipa/Payload
           cp -R "$APP_PATH" build/ipa/Payload/
           cd build/ipa
-          zip -qry ../Sonora-unsigned.ipa Payload
+          zip -qry ../Muzic.ipa Payload
 
-      - name: Upload Sonora-unsigned.ipa artifact
+      - name: Upload Muzic.ipa artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Sonora-unsigned-ipa
-          path: build/Sonora-unsigned.ipa
+          name: Muzic-ipa
+          path: build/Muzic.ipa
           retention-days: 30

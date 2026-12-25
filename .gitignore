@@ -17,3 +17,8 @@ xcuserdata/
 # Swift Package Manager
 .build/
 .swiftpm/
+
+# Raw source images (processed versions live in Muzic/Resources/Assets.xcassets)
+app_icon.png
+personal_bg.jpg
+personal_bg.jpg.png

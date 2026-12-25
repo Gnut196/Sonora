@@ -1,0 +1,59 @@
+name: Build Sonora iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  build-unsigned-ipa:
+    name: Build Unsigned .ipa (iOS 17+)
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show available Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Sonora.xcodeproj
+        run: xcodegen generate
+
+      - name: Build Sonora.app (Release, Unsigned)
+        run: |
+          xcodebuild \
+            -project Sonora.xcodeproj \
+            -scheme Sonora \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            clean build
+
+      - name: Package Unsigned IPA
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Sonora.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Error: Sonora.app not found at $APP_PATH"
+            exit 1
+          fi
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          zip -qry ../Sonora-unsigned.ipa Payload
+
+      - name: Upload Sonora-unsigned.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonora-unsigned-ipa
+          path: build/Sonora-unsigned.ipa
+          retention-days: 30

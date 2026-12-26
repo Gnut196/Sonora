@@ -91,6 +91,7 @@ final class LibraryManager {
         for song in existingSongs {
             if !FileManager.default.fileExists(atPath: song.fileURL.path) {
                 AudioPlayerManager.shared.removeSongFromQueueIfPresent(songID: song.id)
+                DownloadManager.shared.resetState(for: song.youtubeVideoID)
                 ArtworkCache.deleteInternalArtwork(fileName: song.artworkFileName)
                 context.delete(song)
                 removedCount += 1
@@ -189,10 +190,12 @@ final class LibraryManager {
     func deleteSong(_ song: Song, deleteFileFromDisk: Bool = true, context: ModelContext) {
         let relativePath = song.relativePath
         let songID = song.id
+        let videoID = song.youtubeVideoID
         let cacheKey = song.artworkCacheKey
         let artworkFileName = song.artworkFileName
 
         AudioPlayerManager.shared.removeSongFromQueueIfPresent(songID: songID)
+        DownloadManager.shared.resetState(for: videoID)
         ArtworkCache.shared.invalidate(key: cacheKey)
         ArtworkCache.deleteInternalArtwork(fileName: artworkFileName)
 
@@ -278,11 +281,13 @@ final class LibraryManager {
 
     func removeEntries(at offsets: IndexSet, from playlist: Playlist, context: ModelContext) {
         let sorted = playlist.sortedEntries
+        var removedIDs: [UUID] = []
         for offset in offsets where sorted.indices.contains(offset) {
             let entry = sorted[offset]
+            removedIDs.append(entry.id)
             context.delete(entry)
         }
-        reindexPlaylistEntries(playlist, excluding: offsets.map { sorted[$0].id })
+        reindexPlaylistEntries(playlist, excluding: removedIDs)
         playlist.dateModified = .now
         try? context.save()
     }

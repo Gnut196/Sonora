@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotosUI
+import UIKit
 
 struct PlaylistsView: View {
     @Environment(\.modelContext) private var modelContext
@@ -266,9 +267,13 @@ struct PlaylistEditorSheet: View {
     @ViewBuilder
     private var coverPreview: some View {
         if let newCoverData, let uiImage = UIImage(data: newCoverData) {
-            Image(uiImage: uiImage)
-                .resizable()
-                .scaledToFill()
+            Color.clear
+                .overlay {
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .scaledToFill()
+                }
+                .clipped()
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         } else if let playlist, !removeCover {
             PlaylistArtworkView(playlist: playlist, cornerRadius: 18)

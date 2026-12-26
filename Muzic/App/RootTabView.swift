@@ -50,9 +50,9 @@ struct RootTabView: View {
                         showNowPlaying = true
                     }
                     .padding(.bottom, 56)
-                    .animation(.spring(response: 0.35, dampingFraction: 0.85), value: player.currentTrack?.id)
                 }
             }
+            .animation(.spring(response: 0.35, dampingFraction: 0.85), value: player.currentTrack?.id)
             .overlay(alignment: .top) {
                 VStack(spacing: 8) {
                     if libraryManager.isBusy {

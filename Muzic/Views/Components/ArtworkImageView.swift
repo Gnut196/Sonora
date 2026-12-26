@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ArtworkImageView: View {
     @Environment(PersonalizationManager.self) private var personalization
@@ -8,36 +9,39 @@ struct ArtworkImageView: View {
     var showBorder: Bool = true
 
     var body: some View {
-        Group {
-            if let uiImage = ArtworkCache.shared.image(forKey: song.artworkCacheKey, data: song.resolvedArtworkData) {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .scaledToFill()
-            } else if personalization.useAsFallbackArtwork, let personalImage = personalization.personalUIImage {
-                ZStack {
-                    Image(uiImage: personalImage)
+        Color.clear
+            .overlay {
+                if let uiImage = ArtworkCache.shared.image(forKey: song.artworkCacheKey, data: song.resolvedArtworkData) {
+                    Image(uiImage: uiImage)
                         .resizable()
                         .scaledToFill()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-
-                    LinearGradient(
-                        colors: [Color.clear, Color(hex: MuzicTheme.oledDarkHex).opacity(0.38)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
+                } else if personalization.useAsFallbackArtwork, let personalImage = personalization.personalUIImage {
+                    Color.clear
+                        .overlay(alignment: .top) {
+                            Image(uiImage: personalImage)
+                                .resizable()
+                                .scaledToFill()
+                        }
+                        .overlay {
+                            LinearGradient(
+                                colors: [Color.clear, Color(hex: MuzicTheme.oledDarkHex).opacity(0.38)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        }
+                } else {
+                    fallbackGradient
                 }
-            } else {
-                fallbackGradient
             }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .overlay {
-            if showBorder {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(MuzicTheme.warmCream.opacity(0.14), lineWidth: 0.6)
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .overlay {
+                if showBorder {
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .strokeBorder(MuzicTheme.warmCream.opacity(0.14), lineWidth: 0.6)
+                }
             }
-        }
-        .id("\(song.artworkCacheKey)_\(personalization.customImageVersion)_\(personalization.useAsFallbackArtwork)")
+            .id("\(song.artworkCacheKey)_\(personalization.customImageVersion)_\(personalization.useAsFallbackArtwork)")
     }
 
     private var fallbackGradient: some View {
@@ -83,33 +87,35 @@ struct OnlineThumbnailView: View {
     var showBorder: Bool = true
 
     var body: some View {
-        Group {
-            if let cached = ArtworkCache.shared.cachedImage(forKey: "online_thumb_\(seed)") {
-                Image(uiImage: cached)
-                    .resizable()
-                    .scaledToFill()
-            } else if let url {
-                AsyncImage(url: url, transaction: Transaction(animation: .easeInOut(duration: 0.2))) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    default:
-                        placeholder
+        Color.clear
+            .overlay {
+                if let cached = ArtworkCache.shared.cachedImage(forKey: "online_thumb_\(seed)") {
+                    Image(uiImage: cached)
+                        .resizable()
+                        .scaledToFill()
+                } else if let url {
+                    AsyncImage(url: url, transaction: Transaction(animation: .easeInOut(duration: 0.2))) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image
+                                .resizable()
+                                .scaledToFill()
+                        default:
+                            placeholder
+                        }
                     }
+                } else {
+                    placeholder
                 }
-            } else {
-                placeholder
             }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .overlay {
-            if showBorder {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(MuzicTheme.warmCream.opacity(0.14), lineWidth: 0.6)
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .overlay {
+                if showBorder {
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .strokeBorder(MuzicTheme.warmCream.opacity(0.14), lineWidth: 0.6)
+                }
             }
-        }
     }
 
     private var placeholder: some View {
@@ -132,20 +138,22 @@ struct PlaylistArtworkView: View {
     var cornerRadius: CGFloat = 14
 
     var body: some View {
-        Group {
-            if let uiImage = ArtworkCache.shared.image(forKey: playlist.coverCacheKey, data: playlist.coverArtworkData) {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                mosaicOrPlaceholder
+        Color.clear
+            .overlay {
+                if let uiImage = ArtworkCache.shared.image(forKey: playlist.coverCacheKey, data: playlist.coverArtworkData) {
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    mosaicOrPlaceholder
+                }
             }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .strokeBorder(MuzicTheme.warmCream.opacity(0.14), lineWidth: 0.6)
-        }
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(MuzicTheme.warmCream.opacity(0.14), lineWidth: 0.6)
+            }
     }
 
     @ViewBuilder

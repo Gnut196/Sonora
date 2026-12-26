@@ -62,7 +62,7 @@ enum MetadataExtractor {
                 let keyString = (item.key as? String)?.uppercased() ?? ""
 
                 if artist == nil && (identifier == .id3MetadataOriginalArtist || identifier == .iTunesMetadataAlbumArtist) {
-                    if let value = try? await item.load(.stringValue)?.trimmingCharacters(in: .whitespacesAndNewlines),
+                    if let value = (try? await item.load(.stringValue))?.trimmingCharacters(in: .whitespacesAndNewlines),
                        !value.isEmpty {
                         artist = value
                     }
@@ -80,7 +80,7 @@ enum MetadataExtractor {
                         keyString == "©LYR"
 
                     if isLyricsIdentifier,
-                       let value = try? await item.load(.stringValue)?.trimmingCharacters(in: .whitespacesAndNewlines),
+                       let value = (try? await item.load(.stringValue))?.trimmingCharacters(in: .whitespacesAndNewlines),
                        !value.isEmpty {
                         embeddedLyrics = value
                     }

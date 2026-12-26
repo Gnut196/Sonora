@@ -15,7 +15,7 @@
   - Tự động lấy lại URL stream mới khi gặp lỗi `403`/hết hạn hoặc gián đoạn giữa chừng.
 - **Tải về nghe Offline (`DownloadManager`):**
   - Nút tải về kèm vòng tròn tiến trình `%` trực tiếp ở kết quả tìm kiếm và ngay trong màn hình **Now Playing**, hỗ trợ hủy tải và tải nhiều bài cùng lúc.
-  - Lưu file `.m4a` vào `Documents/Music/Downloads`, lưu thumbnail độ phân giải cao vào bộ nhớ artwork nội bộ và tự động đồng bộ vào SwiftData (chống trùng lặp theo `youtubeVideoID` và ưu tiên phát bản local cho các lần mở sau).
+  - Lưu file `.m4a` vào `Documents/Music/Downloads`, lưu thumbnail độ phân giải cao vào bộ nhớ artwork nội bộ và tự động đồng bộ vào SwiftData (chống trùng lặp theo `youtubeVideoID` & nội dung file, ưu tiên phát bản local cho các lần mở sau).
 
 ### 2. Cá nhân hóa đậm chất Film Ấm áp
 - Bảng màu OLED Dark Mode (`#0D110F`) phối **Xanh rêu trầm (`#24342C`)**, **Kem ấm (`#EDE5D5`)**, **Nâu trầm (`#4A3528`)** và kính mờ `.ultraThinMaterial`.
@@ -29,15 +29,18 @@
 
 ## Build & Cài đặt lên iPhone 15 Pro
 
-### Cách 1: Build tự động file `Muzic.ipa` qua GitHub Actions (từ Windows)
-1. Push mã nguồn lên GitHub → tab **Actions** → workflow **Build Muzic iOS IPA**.
-2. Tải artifact **`Muzic-ipa`** → giải nén lấy file `Muzic.ipa`.
-3. Kéo thả `Muzic.ipa` vào **Sideloadly** trên Windows để cài trực tiếp lên iPhone 15 Pro.
+### Cách 1: Build tự động `Muzic.ipa` qua GitHub Actions (không cần máy Mac)
+1. Push mã nguồn lên GitHub (nhánh `main` hoặc `master`), hoặc chạy thủ công tại tab **Actions → Build Muzic iOS IPA → Run workflow** (file cấu hình: `.github/workflows/build-ios.yml`, chạy trên `macos-latest`).
+2. Sau khi workflow hoàn tất, cuộn xuống mục **Artifacts** và tải **`Muzic.ipa`** (giải nén tệp `.zip` từ GitHub để lấy `Muzic.ipa`).
+3. Cài đặt lên iPhone 15 Pro bằng **Sideloadly** (Windows/macOS) hoặc **AltStore / SideStore**:
+   - Kết nối iPhone 15 Pro với máy tính (hoặc chọn Wi-Fi trên Sideloadly), kéo thả `Muzic.ipa` vào Sideloadly, nhập Apple ID và nhấn **Start**.
+   - Lần đầu cài đặt, trên iPhone vào **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển (Developer Mode)** để bật, và **Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị** để **Tin cậy** chứng chỉ Apple ID.
 
-### Cách 2: Build bằng Xcode trên macOS
+### Cách 2: Build trực tiếp bằng Xcode trên macOS
 ```bash
 brew install xcodegen
 xcodegen generate
 open Muzic.xcodeproj
 ```
-Chọn Team Apple ID tại **Signing & Capabilities** → kết nối iPhone 15 Pro → nhấn **`⌘ + R`**.
+1. Trong Xcode, chọn target **Muzic → Signing & Capabilities**, bật **Automatically manage signing** và chọn **Team** (Apple ID của bạn). Nếu cần, đổi `Bundle Identifier` duy nhất (mặc định `com.appmz.muzic`).
+2. Kết nối **iPhone 15 Pro**, chọn thiết bị ở thanh đích (destination) trên cùng và nhấn **`⌘ + R`** để build và cài đặt.

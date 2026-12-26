@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct SplashOverlayView: View {
     @Environment(PersonalizationManager.self) private var personalization

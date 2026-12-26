@@ -555,6 +555,7 @@ final class AudioPlayerManager {
         guard let videoID = song.youtubeVideoID else { return }
         let onlineID = "online_\(videoID)"
         let localTrack = PlaybackTrack.local(song)
+        let upgradedCurrent = currentTrack?.id == onlineID
 
         for idx in queue.indices where queue[idx].id == onlineID {
             queue[idx] = localTrack
@@ -562,12 +563,19 @@ final class AudioPlayerManager {
         for idx in originalQueue.indices where originalQueue[idx].id == onlineID {
             originalQueue[idx] = localTrack
         }
+        if upgradedCurrent {
+            cachedNowPlayingArtworkKey = nil
+            cachedNowPlayingArtwork = nil
+            updateNowPlayingInfo(for: localTrack)
+            persistPlaybackSession()
+        }
         persistQueue()
     }
 
     func removeSongFromQueueIfPresent(songID: UUID) {
         let targetID = "local_\(songID.uuidString)"
-        let wasCurrent = currentTrack?.id == targetID
+        let previousCurrentTrackID = currentTrack?.id
+        let wasCurrent = previousCurrentTrackID == targetID
         let previousIndex = currentIndex ?? 0
 
         queue.removeAll { $0.id == targetID }
@@ -578,7 +586,8 @@ final class AudioPlayerManager {
         } else if wasCurrent {
             currentIndex = min(previousIndex, queue.count - 1)
             loadAndPlayCurrentItem(autoPlay: isPlaying)
-        } else if let current = currentTrack, let updatedIdx = queue.firstIndex(where: { $0.id == current.id }) {
+        } else if let previousCurrentTrackID,
+                  let updatedIdx = queue.firstIndex(where: { $0.id == previousCurrentTrackID }) {
             currentIndex = updatedIdx
         }
 

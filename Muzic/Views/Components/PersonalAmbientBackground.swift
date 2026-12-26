@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct PersonalAmbientBackground: View {
     @Environment(\.colorScheme) private var colorScheme

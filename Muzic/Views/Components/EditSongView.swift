@@ -1,6 +1,7 @@
 import SwiftUI
 import PhotosUI
 import SwiftData
+import UIKit
 
 struct EditSongView: View {
     @Environment(\.dismiss) private var dismiss
@@ -125,9 +126,13 @@ struct EditSongView: View {
     @ViewBuilder
     private var previewArtwork: some View {
         if let newArtworkData, let uiImage = UIImage(data: newArtworkData) {
-            Image(uiImage: uiImage)
-                .resizable()
-                .scaledToFill()
+            Color.clear
+                .overlay {
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .scaledToFill()
+                }
+                .clipped()
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         } else if removeArtwork {
             let pair = MuzicTheme.fallbackHexPair(for: "\(title)-\(artist)")

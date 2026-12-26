@@ -177,7 +177,7 @@ enum FileImportService {
 
                 copySiblingLRCIfPresent(sourceAudioURL: candidate.fileURL, destinationAudioURL: destinationURL)
 
-                let fileSize = (try? destinationURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+                let fileSize = (try? destinationURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map { Int64($0) } ?? 0
                 let relativePath = computeRelativePathFromDocuments(for: destinationURL)
                 let folderPath = computeFolderPath(from: relativePath)
                 let metadata = await MetadataExtractor.extract(from: destinationURL, folderHint: folderPath)
@@ -267,7 +267,7 @@ enum FileImportService {
                     continue
                 }
 
-                let fileSize = (try? fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+                let fileSize = (try? fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map { Int64($0) } ?? 0
                 let metadata = await MetadataExtractor.extract(from: fileURL, folderHint: folderPath)
 
                 knownHashes.insert(hash)

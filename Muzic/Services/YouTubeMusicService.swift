@@ -129,7 +129,7 @@ actor YouTubeMusicService {
             .filterAudioOnly()
             .filter { $0.isNativelyPlayable }
 
-        let chosenStream: Stream? =
+        let chosenStream: YouTubeKit.Stream? =
             playableAudioOnly
                 .filter { $0.fileExtension == .m4a }
                 .highestAudioBitrateStream()

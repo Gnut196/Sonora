@@ -125,6 +125,16 @@ struct SearchView: View {
                     performOnlineSearch(for: trimmedQuery)
                 }
             }
+            .onChange(of: query) { _, newValue in
+                if newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    searchTask?.cancel()
+                    onlineResults = []
+                    continuationToken = nil
+                    onlineErrorMessage = nil
+                    lastSearchedQuery = ""
+                    isSearchingOnline = false
+                }
+            }
             .sheet(item: $songToEdit) { song in
                 EditSongView(song: song)
             }

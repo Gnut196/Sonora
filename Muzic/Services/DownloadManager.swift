@@ -62,6 +62,9 @@ final class DownloadManager {
     }
 
     func startDownload(track: OnlineTrack, context: ModelContext? = nil) {
+        if attachedContext == nil, let context {
+            attachedContext = context
+        }
         let modelContext = context ?? attachedContext
         if let modelContext, isAlreadyDownloaded(videoID: track.videoID, context: modelContext) {
             statesByVideoID[track.videoID] = .completed
@@ -90,9 +93,17 @@ final class DownloadManager {
         onDownloadCompleteToast?("Đã hủy tải xuống.")
     }
 
+    func resetState(for videoID: String?) {
+        guard let videoID, !videoID.isEmpty else { return }
+        if let current = statesByVideoID[videoID], !current.isActive {
+            statesByVideoID.removeValue(forKey: videoID)
+        }
+    }
+
     func isAlreadyDownloaded(videoID: String, context: ModelContext) -> Bool {
+        let targetVideoID: String? = videoID
         let descriptor = FetchDescriptor<Song>(
-            predicate: #Predicate { $0.youtubeVideoID == videoID }
+            predicate: #Predicate<Song> { $0.youtubeVideoID == targetVideoID }
         )
         guard let matched = try? context.fetch(descriptor).first else {
             return false
@@ -172,7 +183,7 @@ final class DownloadManager {
         statesByVideoID[track.videoID] = .saving
 
         do {
-            let fileSize = (try? destinationURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+            let fileSize = (try? destinationURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map { Int64($0) } ?? 0
             guard fileSize > 8_192 else {
                 try? FileManager.default.removeItem(at: destinationURL)
                 throw YouTubeMusicError.invalidResponse
@@ -226,15 +237,46 @@ final class DownloadManager {
             )
 
             if let context = attachedContext {
-                // Guard against race-condition duplicates by videoID
-                let targetID = track.videoID
-                let existingDescriptor = FetchDescriptor<Song>(
-                    predicate: #Predicate { $0.youtubeVideoID == targetID }
+                // Guard against race-condition duplicates by videoID or contentHash
+                let targetID: String? = track.videoID
+                let existingByIDDescriptor = FetchDescriptor<Song>(
+                    predicate: #Predicate<Song> { $0.youtubeVideoID == targetID }
                 )
-                if let existing = try? context.fetch(existingDescriptor).first, existing.fileExists {
-                    try? FileManager.default.removeItem(at: destinationURL)
+                if let existing = try? context.fetch(existingByIDDescriptor).first {
+                    if existing.fileExists {
+                        try? FileManager.default.removeItem(at: destinationURL)
+                        statesByVideoID[track.videoID] = .completed
+                        AudioPlayerManager.shared.upgradeOnlineTrackToLocal(existing)
+                        return
+                    } else {
+                        context.delete(existing)
+                    }
+                }
+
+                let existingByHashDescriptor = FetchDescriptor<Song>(
+                    predicate: #Predicate<Song> { $0.contentHash == hash }
+                )
+                if let existingHashMatch = try? context.fetch(existingByHashDescriptor).first, existingHashMatch.fileExists {
+                    existingHashMatch.youtubeVideoID = track.videoID
+                    existingHashMatch.title = track.title
+                    existingHashMatch.artist = track.artist
+                    if let savedArtworkFileName {
+                        existingHashMatch.artworkFileName = savedArtworkFileName
+                    }
+                    if let optimizedArtworkData {
+                        existingHashMatch.artworkData = optimizedArtworkData
+                        existingHashMatch.artworkVersion += 1
+                    }
+                    existingHashMatch.dominantColorHex = colorPair.0
+                    existingHashMatch.secondaryColorHex = colorPair.1
+                    existingHashMatch.rebuildSearchIndex()
+                    try? context.save()
+                    if existingHashMatch.fileURL.standardizedFileURL != destinationURL.standardizedFileURL {
+                        try? FileManager.default.removeItem(at: destinationURL)
+                    }
                     statesByVideoID[track.videoID] = .completed
-                    AudioPlayerManager.shared.upgradeOnlineTrackToLocal(existing)
+                    AudioPlayerManager.shared.upgradeOnlineTrackToLocal(existingHashMatch)
+                    onDownloadCompleteToast?("Đã tải xong \"\(track.title)\" để nghe Offline.")
                     return
                 }
 

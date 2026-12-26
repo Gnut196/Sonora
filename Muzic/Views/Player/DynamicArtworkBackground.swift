@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct DynamicArtworkBackground: View {
     @Environment(PersonalizationManager.self) private var personalization
@@ -78,6 +79,8 @@ struct DynamicArtworkBackground: View {
                         endPoint: .bottom
                     )
                 }
+                .frame(width: w, height: h)
+                .clipped()
                 .animation(.easeInOut(duration: 0.85), value: track?.id)
             }
         }

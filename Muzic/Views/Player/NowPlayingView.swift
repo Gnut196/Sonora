@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 struct NowPlayingView: View {
     @Environment(\.dismiss) private var dismiss
